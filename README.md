@@ -4,6 +4,8 @@ A classroom attendance station. Students tap an NFC card on a PC/SC reader, the 
 
 The webcam photo is stored as a visual record for the teacher. The system does **not** perform face recognition.
 
+[![Tap & Track - Project Demonstration](https://img.youtube.com/vi/HwwL5GMq1LI/maxresdefault.jpg)](https://youtu.be/HwwL5GMq1LI)
+
 ## Screenshots
 
 Captured in demo mode with synthetic students and a placeholder camera.
