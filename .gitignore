@@ -23,6 +23,20 @@ data/
 static/photos/
 static/reports/
 
+# AI assistant logs, transcripts, plans and settings
+.claude/
+CLAUDE.md
+.cursor/
+.aider*
+.github/copilot-instructions.md
+*.jsonl
+*transcript*
+*conversation*
+AI_*.md
+*_SUMMARY.md
+*_PLAN.md
+*_AUDIT*.md
+
 # Editors and OS
 .vscode/
 .idea/
