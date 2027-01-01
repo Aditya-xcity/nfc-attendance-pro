@@ -1,166 +1,45 @@
+{% from "_icons.html" import icon, sprite %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🎨 Tap & Track Pro - Login</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>Sign in - NFC Attendance</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
 </head>
 <body class="login-body">
-    <div class="login-container">
-        <div class="login-card">
-            <div class="login-header">
-                <div class="logo">🎨</div>
-                <h1>Tap & Track Pro</h1>
-                <p>NFC Attendance Management System</p>
-            </div>
-            
-            <form method="POST" class="login-form" id="loginForm">
-                <div class="form-group">
-                    <label for="username">Username</label>
-                    <input type="text" id="username" name="username">
-                </div>
-                
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password">
-                </div>
-                
-                <div class="divider">
-                    <span>OR</span>
-                </div>
-                
-                <div class="form-group">
-                    <label for="nfc_uid">🎴 Login with NFC Card</label>
-                    <div style="display: flex; gap: 10px;">
-                        <input type="text" id="nfc_uid" name="nfc_uid" placeholder="Scan your NFC card..." style="flex: 1;">
-                        <button type="button" onclick="scanCard()" class="scan-btn" id="scanBtn">
-                            📡 Scan Card
-                        </button>
-                    </div>
-                    <small style="color: #888; font-size: 12px;">Click "Scan Card" or type the UID manually</small>
-                </div>
-                
-                {% if error %}
-                    <div class="error-message">
-                        ❌ {{ error }}
-                    </div>
-                {% endif %}
-                
-                <button type="submit" class="login-btn" onclick="return validateLogin()">
-                    🚀 Login to Dashboard
-                </button>
-            </form>
-            
-            <script>
-                function validateLogin() {
-                    const username = document.getElementById('username').value;
-                    const password = document.getElementById('password').value;
-                    const nfcUid = document.getElementById('nfc_uid').value;
-                    
-                    // Check if either username+password OR nfc_uid is provided
-                    if ((!username || !password) && !nfcUid) {
-                        alert('Please provide either Username+Password OR NFC Card');
-                        return false;
-                    }
-                    return true;
-                }
-                
-                async function scanCard() {
-                    const scanBtn = document.getElementById('scanBtn');
-                    const nfcInput = document.getElementById('nfc_uid');
-                    const loginForm = document.getElementById('loginForm');
-                    
-                    scanBtn.disabled = true;
-                    scanBtn.innerText = '⏳ Scanning...';
-                    nfcInput.value = 'Waiting for card...';
-                    
-                    try {
-                        const response = await fetch('/api/scan_uid');
-                        const data = await response.json();
-                        
-                        if (data.success) {
-                            nfcInput.value = data.uid;
-                            scanBtn.innerText = '✅ Scanned! Logging in...';
-                            
-                            // Auto-submit the form after successful scan
-                            setTimeout(() => {
-                                loginForm.submit();
-                            }, 500);
-                        } else {
-                            nfcInput.value = '';
-                            alert(data.message || 'Failed to scan card');
-                            scanBtn.innerText = '📡 Scan Card';
-                            scanBtn.disabled = false;
-                        }
-                    } catch (error) {
-                        nfcInput.value = '';
-                        alert('Error: ' + error.message);
-                        scanBtn.innerText = '📡 Scan Card';
-                        scanBtn.disabled = false;
-                    }
-                }
-            </script>
-            
-            <div class="login-footer">
-                <p><strong>Admin Accounts:</strong></p>
-                <p style="font-size: 11px; color: #666;">
-                    admin / admin123 | hod / hod123 (NFC: 0248B6BE476000) | class / class123
-                </p>
-            </div>
-            
-            <style>
-                .divider {
-                    text-align: center;
-                    margin: 20px 0;
-                    position: relative;
-                }
-                .divider::before,
-                .divider::after {
-                    content: '';
-                    position: absolute;
-                    top: 50%;
-                    width: 40%;
-                    height: 1px;
-                    background: #333;
-                }
-                .divider::before { left: 0; }
-                .divider::after { right: 0; }
-                .divider span {
-                    color: #888;
-                    font-size: 12px;
-                    background: #1a1a2e;
-                    padding: 0 10px;
-                }
-                .scan-btn {
-                    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                    color: white;
-                    border: none;
-                    padding: 10px 20px;
-                    border-radius: 8px;
-                    cursor: pointer;
-                    font-size: 14px;
-                    font-weight: bold;
-                    transition: all 0.3s ease;
-                    white-space: nowrap;
-                }
-                .scan-btn:hover {
-                    transform: translateY(-2px);
-                    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-                }
-                .scan-btn:disabled {
-                    opacity: 0.6;
-                    cursor: not-allowed;
-                    transform: none;
-                }
-            </style>
+  {{ sprite() }}
+  <main class="login-card">
+    <div class="login-brand">
+      <div class="login-mark">{{ icon('nfc', 26) }}</div>
+      <h1>NFC Attendance</h1>
+      <p class="muted">Sign in to manage classes and attendance.</p>
+    </div>
+    <div class="card">
+      {% set msgs = get_flashed_messages() %}
+      {% set no_admin = error and 'No admin' in error %}
+      {% if no_admin %}
+      <div class="alert alert-warning" role="alert">{{ icon('triangle-alert', 18) }}<span>No administrator exists yet. Stop the server and start it once with ADMIN_USERNAME and ADMIN_PASSWORD set (see README). Sign-in is disabled until then.</span></div>
+      {% elif error or msgs %}
+      <div class="alert alert-error" role="alert">{{ icon('circle-x', 18) }}<span>{{ error or msgs[0] }}</span></div>
+      {% endif %}
+      <form method="post" class="stack" novalidate{% if no_admin %} inert{% endif %}>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="field">
+          <label for="username">Username</label>
+          <input class="input" id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required{% if not no_admin %} autofocus{% endif %}>
         </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input class="input" id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+      </form>
+      {% if demo %}
+      <div class="alert alert-info demo-hint">{{ icon('info', 18) }}<span>Demo mode. Username <code>demo</code>, password <code>demo-pass</code>.</span></div>
+      {% endif %}
     </div>
-    
-    <div class="background-animation">
-        <div class="floating-card"></div>
-        <div class="floating-card"></div>
-        <div class="floating-card"></div>
-    </div>
+  </main>
 </body>
 </html>

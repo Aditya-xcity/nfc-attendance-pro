@@ -1,0 +1,7 @@
+Inter (variable, latin subset) - Copyright (c) 2016 The Inter Project Authors
+(https://github.com/rsms/inter). Distributed via the @fontsource-variable/inter npm package.
+
+Licensed under the SIL Open Font License, Version 1.1. The full text is at
+https://openfontlicense.org and https://github.com/rsms/inter/blob/master/LICENSE.txt.
+The font may be used, studied, modified and redistributed freely, provided this
+notice is kept and the font is not sold by itself.

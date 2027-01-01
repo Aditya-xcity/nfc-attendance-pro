@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Session details{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <a class="breadcrumb" href="/history">{{ icon('chevron-left', 14) }}History</a>
+      <h1 id="title">Session details</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="page-actions" id="actions" hidden>
+      <a class="btn btn-secondary" id="export-btn" href="#">{{ icon('file-spreadsheet', 16) }}Export Excel</a>
+      <button type="button" class="btn btn-primary" id="pdf-btn">{{ icon('file-text', 16) }}Generate PDF</button>
+    </div>
+  </div>
+
+  <div id="error"></div>
+  <div class="stack-lg" id="body" hidden>
+    <div class="stats" id="stats"></div>
+
+    <section class="card" aria-labelledby="meta-h">
+      <div class="card-head"><h2 id="meta-h">Session</h2><span id="status"></span></div>
+      <dl class="meta-list" id="meta"></dl>
+    </section>
+
+    <section class="card card-flush" aria-labelledby="roster-h">
+      <div class="card-head"><h2 id="roster-h">Roster</h2></div>
+      <div class="toolbar roster-tools">
+        <div class="field grow">
+          <label for="rq" class="visually-hidden">Search roster</label>
+          <div class="search">{{ icon('search', 16) }}<input class="input" id="rq" type="search" placeholder="Search name or roll no" autocomplete="off"></div>
+        </div>
+        <div class="field">
+          <label for="rs" class="visually-hidden">Status</label>
+          <select class="select" id="rs"><option value="">All students</option><option value="present">Present</option><option value="absent">Absent</option></select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="table table-stack">
+          <thead><tr><th>Student</th><th>Roll no</th><th>Status</th><th>Time</th><th>Method</th><th>Photo</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div id="state"></div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/history_detail.js') }}"></script>{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}New session{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/session.css') }}">{% endblock %}
+{% block content %}
+<div class="container setup">
+  <div class="page-header"><h1>Start a class session</h1></div>
+
+  <div class="setup-grid">
+    <form class="card setup-form" id="setup-form" novalidate>
+      <div class="field">
+        <label for="f-subject">Subject</label>
+        <input class="input" id="f-subject" name="subject" type="text" maxlength="80" autocomplete="off" required aria-describedby="e-subject" placeholder="e.g. Data Structures">
+        <p class="field-error" id="e-subject" hidden></p>
+      </div>
+      <div class="field">
+        <label for="f-section">Section</label>
+        <select class="select" id="f-section" name="section" required aria-describedby="e-section" disabled>
+          <option value="">Loading sections...</option>
+        </select>
+        <p class="field-error" id="e-section" hidden></p>
+      </div>
+      <div class="setup-times">
+        <div class="field">
+          <label for="f-start">Class start</label>
+          <input class="input" id="f-start" name="class_start" type="time" required aria-describedby="e-start">
+        </div>
+        <div class="field">
+          <label for="f-end">Class end</label>
+          <input class="input" id="f-end" name="class_end" type="time" required aria-describedby="e-start">
+        </div>
+      </div>
+      <p class="field-error" id="e-start" hidden></p>
+
+      <div class="setup-alert" id="form-error" role="alert" hidden>
+        {{ icon('triangle-alert', 18) }}<span id="form-error-text"></span>
+      </div>
+
+      <div class="setup-actions">
+        <button class="btn btn-primary" type="submit" id="start-btn">{{ icon('play', 18) }}<span>Start session</span></button>
+      </div>
+    </form>
+
+    <aside class="card setup-ready" aria-labelledby="ready-h">
+      <h2 id="ready-h">Hardware check</h2>
+      <ul class="ready-list">
+        <li>
+          <span class="ready-ico">{{ icon('nfc', 20) }}</span>
+          <div><strong>NFC reader</strong><p id="ready-reader" class="muted">Checking...</p></div>
+          <span class="pill pill-neutral" id="ready-reader-pill">Checking</span>
+        </li>
+        <li>
+          <span class="ready-ico">{{ icon('camera', 20) }}</span>
+          <div><strong>Camera</strong><p id="ready-camera" class="muted">Checking...</p></div>
+          <span class="pill pill-neutral" id="ready-camera-pill">Checking</span>
+        </li>
+      </ul>
+      <p class="muted ready-note">You can start without a camera: attendance is still recorded, but no photograph is captured.</p>
+      <button class="btn btn-secondary btn-sm" type="button" id="ready-refresh">{{ icon('refresh-cw', 16) }}<span>Re-check</span></button>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/session.js') }}"></script>
+{% endblock %}

@@ -1,37 +1,27 @@
-# Python cache
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+venv/
+.venv/
+env/
 
-# Database / data files
-*.db
-*.sqlite3
+# Local configuration and secrets
+.env
 
-# Excel / reports
+# Runtime data: student records, attendance, photos, reports, secret key
+data/
 *.xlsx
+!tests/fixtures/*.xlsx
 
-# Temp files
-*.tmp
-*.temp
-*.log
-*.bak
-*.swp
-*.swo
-*~
-
-# VS Code
+# Editors and OS
 .vscode/
-
-# OS files
+.idea/
 .DS_Store
 Thumbs.db
+*.log
+*.tmp
+*.bak
 
-# Python virtual environments
-venv/
-venv*/
-env/
-.env/
-
-# Your custom ignores
-tempCodeRunnerFile.py
-static/photos/
-static/reports/
+# Internal working notes, audits and screenshots (never committed)
+xyz/

@@ -1,194 +1,124 @@
-# Tap & Track — NFC Attendance Management System
+# NFC Attendance Pro
 
-An automated attendance management system powered by Near-Field Communication (NFC), designed to replace traditional roll calls with contactless attendance tracking.
+A classroom attendance station. Students tap an NFC card on a PC/SC reader, the system records attendance for the active class session, captures a webcam photo at the moment of the tap, and produces per-session PDF and Excel reports.
 
-## Project Demonstration
+The webcam photo is stored as a visual record for the teacher. The system does **not** perform face recognition.
 
-Watch Tap & Track in action, demonstrating NFC card scanning, user registration, and real-time attendance management.
+## Screenshots
 
-[![Tap & Track - Project Demonstration](https://img.youtube.com/vi/HwwL5GMq1LI/maxresdefault.jpg)](https://youtu.be/HwwL5GMq1LI)
+Captured in demo mode with synthetic students and a placeholder camera.
 
-[Watch the demonstration on YouTube](https://youtu.be/HwwL5GMq1LI)
+![Dashboard](docs/screenshots/dashboard.png)
 
-## Overview
+![Live attendance session](docs/screenshots/live-session.png)
 
-Tap & Track integrates hardware and software to simplify attendance management in schools, colleges, and workplaces.
+| Students | History |
+|---|---|
+| ![Students](docs/screenshots/students.png) | ![History](docs/screenshots/history.png) |
 
-Users can mark their attendance by tapping an NFC card against the reader. The system identifies registered users, prevents duplicate entries, and maintains timestamped attendance records.
+The live session on a phone-sized screen:
 
-The project aims to reduce manual effort, improve accuracy, and streamline attendance management.
+<img src="docs/screenshots/live-session-mobile.png" alt="Live session on mobile" width="300">
 
 ## Features
 
-- **Automated Attendance:** Mark attendance instantly using an NFC card.
-- **Smart Registration:** Detect and register new NFC cards.
-- **Duplicate Prevention:** Prevent repeated attendance entries within a specified time interval.
-- **Real-Time Logging:** Record attendance with timestamps.
-- **Graphical Interface:** Manage attendance through a Tkinter-based interface.
-- **Web Interface:** Access the attendance management system through a local browser.
-- **Data Storage:** Maintain attendance records using SQLite and Excel.
-- **Excel Export:** Access attendance records in spreadsheet format.
-- **Quick Launch:** Start the application using a Windows batch file.
+- Class sessions by subject and section, with a live roster (present/absent, search, filters, attendance percentage)
+- NFC card scanning with clear states: waiting, card detected, capturing photo, recorded, duplicate, unregistered card, wrong section, reader disconnected, capture failure
+- Manual mark/undo by the teacher; reset and end-session actions ask for confirmation
+- Attendance history is never deleted: reset and undo mark records as voided
+- Student registration (including scanning a card), editing, archiving, Excel import/export
+- PDF report per session and Excel export
+- Demo mode with synthetic students, simulated scans and a placeholder camera, so the whole app runs without hardware
 
-## Technology Stack
+## Technology
 
-| Technology | Purpose |
-|---|---|
-| Python | Core application logic |
-| Tkinter | Graphical user interface |
-| NFC Hardware | Contactless card scanning |
-| nfcpy | NFC communication |
-| SQLite | Database management |
-| Pandas | Data processing |
-| OpenPyXL | Excel file management |
-| Batch Script | Application startup automation |
+Python 3.10+, Flask, Flask-SocketIO (long-polling transport), openpyxl (Excel storage), reportlab (PDF), pyscard (PC/SC reader, optional), OpenCV (webcam, optional). Plain HTML/CSS/JS on the front end, no build step.
 
-## System Workflow
+## Hardware
 
-1. The user taps an NFC card against the reader.
-2. The system reads the card's unique identifier.
-3. The application checks whether the card is registered.
-4. Unregistered cards can be associated with new users.
-5. Registered cards are checked for duplicate attendance entries.
-6. Attendance is recorded with a timestamp.
-7. Attendance records become available for monitoring and export.
+- A PC/SC-compatible contactless (NFC) reader and NFC cards
+- A webcam (optional; attendance still works without one, photos are skipped)
 
-## Prerequisites
-
-- Python 3.11 recommended
-- Compatible NFC reader
-- NFC-enabled cards or tags
-- Required Python dependencies
+Tested only on Windows 10 with the laptop's built-in contactless reader being detected and a webcam capturing a frame. **A real card read has not been verified in this rebuild**; the reader code reuses the original approach (APDU `FF CA 00 00 00`). macOS, Linux and external USB readers are untested.
 
 ## Installation
-
-### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Aditya-xcity/nfc-attendance-pro.git
 cd nfc-attendance-pro
-```
-
-### 2. Create a virtual environment
-
-```bash
-python -m venv ven311
-```
-
-Activate the virtual environment.
-
-**Windows:**
-
-```bash
-ven311\Scripts\activate
-```
-
-**Linux/macOS:**
-
-```bash
-source ven311/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
+python -m venv .venv
+# Windows:      .venv\Scripts\activate
+# macOS/Linux:  source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Usage
+`pyscard` and `opencv-python` are optional. If they are missing or fail to install, the app still starts and shows the reader/camera as unavailable, and demo mode works without them.
 
-Connect the NFC reader to your computer and start the application:
+### Platform notes for the reader and camera
+
+| | Reader | Camera |
+|---|---|---|
+| Windows | The Smart Card service (`SCardSvr`) must be running; most readers install a driver automatically. `pip install pyscard` uses a prebuilt wheel. | Allow desktop apps to use the camera (Settings > Privacy > Camera). Close Teams/Zoom/browser tabs using it. |
+| macOS | PC/SC is built in; most USB CCID readers need no driver. | The first capture asks permission for the app that launched Python (Terminal, VS Code). If denied, enable it in System Settings > Privacy & Security > Camera. |
+| Linux | `sudo apt install pcscd pcsc-tools libpcsclite-dev swig build-essential python3-dev`, then `sudo systemctl enable --now pcscd`. Verify with `pcsc_scan`. Some readers are claimed by the kernel `pn533` module and need it blacklisted. | Add your user to the `video` group and log in again. Set `CAMERA_INDEX` if it is not `/dev/video0`. |
+
+## Configuration
+
+Copy `.env.example` to `.env` (optional; every value has a default).
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `DATA_DIR` | `./data` | Workbooks, photos, reports, generated secret key |
+| `HOST` / `PORT` | `127.0.0.1` / `5000` | Bind address. Keep the default unless you need LAN access. |
+| `SECRET_KEY` | generated | Flask session key; generated once and stored in `DATA_DIR/.secret_key` |
+| `CAMERA_INDEX` | `0` | Webcam device |
+| `NFC_DEMO` | `0` | `1` enables demo mode |
+| `FLASK_DEBUG` | `0` | Debug mode is off unless set |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | unset | Creates the first administrator if none exists |
+
+There are no default credentials. Without an administrator, login is disabled and the console explains how to create one.
+
+## Running
+
+Normal mode, first run (creates the administrator):
 
 ```bash
-python main.py
+# macOS/Linux
+ADMIN_USERNAME=teacher ADMIN_PASSWORD='choose-a-strong-password' python app.py
+# Windows PowerShell
+$env:ADMIN_USERNAME="teacher"; $env:ADMIN_PASSWORD="choose-a-strong-password"; python app.py
 ```
 
-The application allows administrators to:
+Later runs: `python app.py`, then open http://127.0.0.1:5000.
 
-- Register new users using NFC cards.
-- Record attendance automatically.
-- Monitor attendance records.
-- Access stored attendance data.
-- Export attendance records to Excel.
+Existing data from the previous version is migrated automatically on first start (originals are copied to `DATA_DIR/backup-<timestamp>/`). Plaintext admin passwords are converted to hashes; NFC-card administrator login was removed because a card UID can be cloned. Change any old default password (`admin123`, `hod123`, `class123`); the app warns if one is still in use.
 
-## Web Interface
-
-To start the web application manually:
+## Demo mode
 
 ```bash
-python app.py
+python app.py --demo          # or NFC_DEMO=1 python app.py
 ```
 
-Open the following address in your browser:
+Open http://127.0.0.1:5000 and sign in with `demo` / `demo-pass`. Demo mode stores data in `DATA_DIR/demo`, separate from real data. It seeds synthetic students (`DEMO-A`, `DEMO-B`), provides a "Simulate scan" panel on the live page, and uses a generated placeholder instead of a camera. Simulated scans go through the same server pipeline as real ones, but no hardware is involved.
 
-http://127.0.0.1:5000
+## Tests
 
-## Quick Start on Windows
-
-The repository includes a batch file for simplified application startup.
-
-```bat
-run_app_ven311.bat
+```bash
+pip install pytest
+python -m pytest tests
 ```
 
-The batch file automatically:
+The suite uses synthetic data and the demo scanner/camera. It does not test physical hardware.
 
-1. Activates the `ven311` virtual environment.
-2. Launches `app.py`.
-3. Opens the local web interface in your default browser.
+## Known limitations
 
-Ensure that the virtual environment and required dependencies are configured before running the batch file.
-
-## Project Structure
-
-```text
-nfc-attendance-pro/
-├── database/              # Database management scripts
-├── models/                # Application data models
-├── nfc/                   # NFC integration and card scanning
-├── ui/                    # Graphical interface components
-├── utils/                 # Utility functions
-├── attendance.db          # SQLite database
-├── DATA.xlsx              # Excel attendance records
-├── main.py                # Application entry point
-├── app.py                 # Web application entry point
-├── run_app_ven311.bat     # Windows startup script
-└── requirements.txt       # Python dependencies
-```
-
-## Applications
-
-- Educational institutions
-- College laboratories
-- Office attendance management
-- Workshops and training programs
-- Event check-in systems
-
-## Future Improvements
-
-- [ ] Attendance analytics and reporting
-- [ ] Advanced user management
-- [ ] Data encryption and access control
-- [ ] Multi-threaded NFC scanning
-- [ ] Complete migration to SQLite
-- [ ] Improved attendance management dashboard
-
-## Contributing
-
-Contributions, bug reports, and feature suggestions are welcome.
-
-1. Fork the repository.
-2. Create a feature branch.
-3. Implement your changes.
-4. Commit and push your changes.
-5. Submit a pull request.
+- Physical card reads, macOS, Linux and USB readers are untested (see Hardware).
+- Excel files are re-read on every operation and suit a class or department, not a whole university.
+- An ended session's roster is computed from the current students of that section, so students added later appear as absent in old sessions.
+- PDF reports use a Latin-only font; names in other scripts will not render.
+- Live updates use long-polling (no `simple-websocket` dependency).
+- Run it on a trusted machine. The default bind address is local-only; if you expose it on a network, put it behind HTTPS.
 
 ## License
 
-This project is intended for educational purposes. Refer to the repository's license, if provided, for applicable usage and distribution terms.
-
----
-
-**Tap & Track**
-
-Making attendance as simple as a single tap.
+MIT. See `LICENSE`.

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}History{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>History</h1>
+      <p class="sub" id="count">Loading sessions</p>
+    </div>
+  </div>
+
+  <form class="toolbar" id="filters" role="search" aria-label="Filter sessions">
+    <div class="field grow">
+      <label for="q">Search</label>
+      <div class="search">{{ icon('search', 16) }}<input class="input" id="q" type="search" placeholder="Subject or section" autocomplete="off"></div>
+    </div>
+    <div class="field">
+      <label for="section">Section</label>
+      <select class="select" id="section"><option value="">All sections</option></select>
+    </div>
+    <div class="field">
+      <label for="from">From</label>
+      <input class="input" id="from" type="date">
+    </div>
+    <div class="field">
+      <label for="to">To</label>
+      <input class="input" id="to" type="date">
+    </div>
+    <button type="button" class="btn btn-ghost" id="reset">Clear</button>
+  </form>
+
+  <div class="card card-flush">
+    <div class="table-wrap">
+      <table class="table table-stack">
+        <thead><tr><th>Session</th><th>Section</th><th>Date</th><th class="col-num">Present</th><th class="col-num">Absent</th><th>Attendance</th><th class="col-actions"><span class="visually-hidden">Open</span></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div id="state" aria-live="polite"></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/history.js') }}"></script>{% endblock %}

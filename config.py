@@ -1,20 +1,61 @@
-# config.py - Configuration settings
-from datetime import timedelta
+"""Runtime configuration, read from the environment (a .env file is optional)."""
+from __future__ import annotations
 
+import os
+import secrets
+from dataclasses import dataclass
+from pathlib import Path
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
+BASE_DIR = Path(__file__).resolve().parent
+
+
+@dataclass(frozen=True)
 class Config:
-    NFC_READ_DELAY = 0.5
-    TIMEZONE_OFFSET = timedelta(hours=5, minutes=30)
-    
-    # Modern Color Scheme
-    GUI_BG = "#0f0f23"  # Dark blue-black
-    GUI_CARD_BG = "#1a1a2e"  # Card background
-    GUI_ACCENT = "#00d4ff"  # Cyan accent
-    GUI_ACCENT_DARK = "#0099cc"  # Darker cyan
-    GUI_SUCCESS = "#00ff88"  # Green success
-    GUI_WARNING = "#ffaa00"  # Orange warning
-    GUI_ERROR = "#ff4444"  # Red error
-    GUI_TEXT = "#ffffff"  # White text
-    GUI_TEXT_SECONDARY = "#b0b0b0"  # Gray text
-    
-    GUI_FONT_PRIMARY = "Segoe UI"
-    GUI_FONT_SECONDARY = "Consolas"
+    data_dir: Path  # workbooks, photos/ and reports/ (DATA_DIR/demo in demo mode)
+    host: str
+    port: int
+    secret_key: str
+    demo: bool
+    camera_index: int
+    debug: bool
+    admin_username: str
+    admin_password: str
+
+
+def _flag(value: str | None) -> bool:
+    return (value or "").strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _secret_key(root: Path) -> str:
+    env = os.environ.get("SECRET_KEY")
+    if env:
+        return env
+    path = root / ".secret_key"
+    if path.exists():
+        return path.read_text().strip()
+    key = secrets.token_hex(32)
+    path.write_text(key)
+    return key
+
+
+def load(data_dir: str | Path | None = None, demo: bool | None = None) -> Config:
+    root = Path(data_dir or os.environ.get("DATA_DIR") or BASE_DIR / "data").resolve()
+    demo = _flag(os.environ.get("NFC_DEMO")) if demo is None else demo
+    root.mkdir(parents=True, exist_ok=True)
+    return Config(
+        data_dir=root / "demo" if demo else root,
+        host=os.environ.get("HOST", "127.0.0.1"),
+        port=int(os.environ.get("PORT", "5000")),
+        secret_key=_secret_key(root),
+        demo=demo,
+        camera_index=int(os.environ.get("CAMERA_INDEX", "0")),
+        debug=_flag(os.environ.get("FLASK_DEBUG")),
+        admin_username=os.environ.get("ADMIN_USERNAME", "").strip(),
+        admin_password=os.environ.get("ADMIN_PASSWORD", ""),
+    )

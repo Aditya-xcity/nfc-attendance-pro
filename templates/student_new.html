@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Add student{% endblock %}
+{% block content %}
+<div class="container container-narrow">
+  <div class="page-header">
+    <div>
+      <a class="breadcrumb" href="/students">{{ icon('chevron-left', 14) }}Students</a>
+      <h1>Add student</h1>
+    </div>
+  </div>
+
+  <form class="card" id="form" novalidate>
+    <div id="form-error" class="alert alert-error hidden" role="alert"></div>
+    <div class="form-grid">
+      <div class="field span-2">
+        <label for="name">Full name<span class="req" aria-hidden="true">*</span></label>
+        <input class="input" id="name" name="name" autocomplete="off" required aria-describedby="name-err">
+        <span class="error-text hidden" id="name-err"></span>
+      </div>
+      <div class="field">
+        <label for="enrollment_no">Enrollment no</label>
+        <input class="input" id="enrollment_no" name="enrollment_no" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="roll_no">Roll no</label>
+        <input class="input" id="roll_no" name="roll_no" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="section">Section<span class="req" aria-hidden="true">*</span></label>
+        <input class="input" id="section" name="section" list="sections" autocomplete="off" required aria-describedby="section-err">
+        <datalist id="sections"></datalist>
+        <span class="error-text hidden" id="section-err"></span>
+      </div>
+      <div class="field">
+        <label for="subject">Subject</label>
+        <input class="input" id="subject" name="subject" autocomplete="off">
+      </div>
+      <div class="field span-2">
+        <label for="nfc_uid">NFC card UID<span class="req" aria-hidden="true">*</span></label>
+        <div class="input-group">
+          <input class="input mono" id="nfc_uid" name="nfc_uid" autocomplete="off" spellcheck="false" placeholder="e.g. 04A1B2C3" required aria-describedby="uid-hint uid-err">
+          <button type="button" class="btn btn-secondary" id="scan-btn">{{ icon('nfc', 16) }}Scan card</button>
+        </div>
+        <span class="hint" id="uid-hint">Type the UID or press Scan card and tap the card on the reader (waits up to 10 seconds).</span>
+        <span class="error-text hidden" id="uid-err" role="status"></span>
+      </div>
+    </div>
+    <div class="form-actions">
+      <a class="btn btn-secondary" href="/students">Cancel</a>
+      <button type="submit" class="btn btn-primary" id="save-btn">Save student</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/student_new.js') }}"></script>{% endblock %}

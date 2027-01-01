@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Live session{% endblock %}
+{% block body_class %}live-page{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/session.css') }}">{% endblock %}
+{% block content %}
+<div class="container-wide live" id="live" data-demo="{{ 'true' if demo else 'false' }}">
+
+  <div class="conn-banner" id="conn-banner" role="status" hidden>{{ icon('radio', 16) }}<span>Live updates reconnecting...</span></div>
+
+  <header class="live-top">
+    <div class="live-title">
+      <h1 id="s-subject">Live session</h1>
+      <p class="muted" id="s-meta">Loading...</p>
+    </div>
+    <div class="live-actions">
+      <button class="btn btn-ghost btn-sm" type="button" id="sound-btn" aria-pressed="false" title="Sound alerts">
+        <span class="snd-off">{{ icon('volume-x', 18) }}</span><span class="snd-on">{{ icon('volume-2', 18) }}</span><span id="sound-label">Sound off</span>
+      </button>
+      <button class="btn btn-secondary btn-sm" type="button" id="reset-btn">{{ icon('rotate-ccw', 16) }}<span>Reset</span></button>
+      <button class="btn btn-danger btn-sm" type="button" id="end-btn">{{ icon('square', 16) }}<span>End session</span></button>
+    </div>
+  </header>
+
+  <section class="live-stats" aria-label="Attendance summary">
+    <div class="stat"><span class="stat-label">Total</span><span class="stat-value" id="st-total">-</span></div>
+    <div class="stat"><span class="stat-label">Present</span><span class="stat-value tone-success" id="st-present">-</span></div>
+    <div class="stat"><span class="stat-label">Absent</span><span class="stat-value" id="st-absent">-</span></div>
+    <div class="stat stat-pct">
+      <span class="stat-label">Attendance</span><span class="stat-value" id="st-pct">-</span>
+      <div class="progress" role="progressbar" aria-label="Attendance percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="st-bar"><span></span></div>
+    </div>
+  </section>
+
+  <div class="live-main">
+    <div class="live-left">
+      <section class="card scan-station" id="station" data-state="waiting" aria-label="Card scanner">
+        <div class="scan-head">
+          <h2>{{ icon('nfc', 18) }}<span>Scanner</span></h2>
+          <span class="pill pill-neutral" id="reader-pill">Reader</span>
+        </div>
+
+        <div class="scan-body">
+        <div class="scan-stage" aria-hidden="true">
+          <div class="scan-scene">
+            <div class="scan-pad">
+              <span class="scan-wave"></span><span class="scan-wave"></span><span class="scan-wave"></span>
+              <span class="scan-shadow"></span>
+              <span class="scan-pad-mark">{{ icon('nfc', 30) }}</span>
+            </div>
+            <div class="idcard-wrap">
+              <div class="idcard" id="idcard">
+                <div class="idcard-top"><span>Student ID</span>{{ icon('nfc', 16) }}</div>
+                <div class="idcard-body">
+                  <div class="idcard-photo">
+                    <img id="card-photo" alt="" hidden>
+                    <span id="card-photo-ph">{{ icon('user-check', 26) }}</span>
+                  </div>
+                  <div class="idcard-info">
+                    <strong id="card-name">Tap a card</strong>
+                    <span id="card-roll">Roll -</span>
+                    <span id="card-enr">Enrollment -</span>
+                    <span id="card-sec">Section -</span>
+                  </div>
+                </div>
+                <div class="idcard-foot" id="card-status">Waiting for card</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section class="cam" aria-labelledby="cam-h">
+          <div class="cam-head">
+            <h2 id="cam-h">Camera</h2>
+            <span class="pill pill-neutral" id="cam-pill">Camera</span>
+          </div>
+          <div class="cam-frame">
+            <img id="cam-img" alt="Live camera preview" hidden>
+            <div class="cam-off" id="cam-off">
+              {{ icon('camera-off', 26) }}
+              <strong>Camera unavailable</strong>
+              <p class="muted" id="cam-reason">Checking camera...</p>
+              <button class="btn btn-secondary btn-sm" type="button" id="cam-retry">{{ icon('refresh-cw', 16) }}<span>Retry</span></button>
+            </div>
+          </div>
+        </section>
+        </div>
+
+        <div class="scan-status" id="scan-status">
+          <span class="scan-status-ico" id="scan-ico"></span>
+          <div class="scan-status-text">
+            <strong id="scan-title">Ready for a card</strong>
+            <p id="scan-detail">Hold a student ID card flat on the reader pad.</p>
+          </div>
+            <a class="btn btn-secondary btn-sm" id="scan-register" href="/students/new" hidden>{{ icon('user-plus', 16) }}<span>Register this card</span></a>
+        </div>
+      </section>
+
+      <div class="live-pair">
+        <section class="card latest" aria-labelledby="latest-h">
+          <h2 id="latest-h">Latest scan</h2>
+          <div class="latest-body" id="latest-empty"><p class="muted">No scans yet in this session.</p></div>
+          <div class="latest-body" id="latest" hidden>
+            <div class="latest-photo">
+              <img id="lt-photo" alt="Captured photograph" hidden>
+              <span id="lt-photo-ph" class="muted">{{ icon('camera-off', 22) }}<small id="lt-photo-msg">No photograph</small></span>
+            </div>
+            <div class="latest-info">
+              <span class="pill pill-neutral" id="lt-pill">-</span>
+              <strong id="lt-name">-</strong>
+              <dl>
+                <dt>Roll</dt><dd id="lt-roll">-</dd>
+                <dt>Enrollment</dt><dd id="lt-enr">-</dd>
+                <dt>Section</dt><dd id="lt-sec">-</dd>
+                <dt>Time</dt><dd id="lt-time">-</dd>
+              </dl>
+              <p class="muted" id="lt-msg"></p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <section class="card demo-panel" id="demo-panel" hidden aria-labelledby="demo-h">
+        <h2 id="demo-h"><span class="pill pill-warning">Simulated hardware</span><span>Simulate scan</span></h2>
+        <label class="visually-hidden" for="demo-card">Demo card (sends a fake card through the real scan pipeline)</label>
+        <select class="select" id="demo-card" title="Demo mode: sends a fake card through the same pipeline a real reader uses"></select>
+        <button class="btn btn-secondary" type="button" id="demo-btn">Simulate scan</button>
+      </section>
+    </div>
+
+    <section class="card roster" aria-labelledby="roster-h">
+      <div class="roster-head">
+        <h2 id="roster-h">Roster</h2>
+        <div class="roster-search">
+          {{ icon('search', 16) }}
+          <label class="visually-hidden" for="r-search">Search students</label>
+          <input class="input" id="r-search" type="search" placeholder="Search name or roll no" autocomplete="off">
+        </div>
+        <div class="seg" role="group" aria-label="Filter roster" id="r-filter">
+          <button type="button" data-f="all" aria-pressed="true">All <span id="c-all">0</span></button>
+          <button type="button" data-f="present" aria-pressed="false">Present <span id="c-present">0</span></button>
+          <button type="button" data-f="absent" aria-pressed="false">Absent <span id="c-absent">0</span></button>
+        </div>
+      </div>
+      <ul class="roster-list" id="roster-list"></ul>
+    </section>
+  </div>
+
+  <div class="visually-hidden" id="announce" aria-live="polite" aria-atomic="true"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/session.js') }}"></script>
+{% endblock %}

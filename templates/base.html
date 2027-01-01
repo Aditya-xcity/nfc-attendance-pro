@@ -1,0 +1,50 @@
+{% from "_icons.html" import icon, sprite %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}NFC Attendance{% endblock %} - NFC Attendance</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {{ sprite() }}
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% set path = request.path %}
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">{{ icon('nfc', 22) }}<span>NFC Attendance</span></a>
+      <button type="button" class="btn btn-ghost btn-icon nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">{{ icon('menu', 20) }}</button>
+      <nav class="nav" id="site-nav" aria-label="Main">
+        <a href="/" {% if path == '/' %}aria-current="page"{% endif %}>{{ icon('layout-dashboard', 16) }}Dashboard</a>
+        <a href="/session/new" {% if path.startswith('/session') %}aria-current="page"{% endif %}>{{ icon('radio', 16) }}Session</a>
+        <a href="/students" {% if path.startswith('/students') %}aria-current="page"{% endif %}>{{ icon('users', 16) }}Students</a>
+        <a href="/history" {% if path.startswith('/history') %}aria-current="page"{% endif %}>{{ icon('history', 16) }}History</a>
+        <a href="/reports" {% if path.startswith('/reports') %}aria-current="page"{% endif %}>{{ icon('file-text', 16) }}Reports</a>
+      </nav>
+      <div class="userbox">
+        <span>{{ user }}</span>
+        <form method="post" action="/logout">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-ghost btn-sm" aria-label="Log out">{{ icon('log-out', 16) }}<span>Log out</span></button>
+        </form>
+      </div>
+    </div>
+  </header>
+  <div class="statusbar" role="region" aria-label="Device status">
+    <div class="statusbar-inner" id="statusbar">
+      <span class="pill pill-neutral pill-loading">Checking devices</span>
+      {% if demo %}<span class="demo-note">{{ icon('info', 14) }}Demo mode: simulated reader and camera</span>{% endif %}
+    </div>
+  </div>
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+  <div id="toasts" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

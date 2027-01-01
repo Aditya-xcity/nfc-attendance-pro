@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>Dashboard</h1>
+      <p class="sub">Take attendance with NFC cards and review past sessions.</p>
+    </div>
+  </div>
+
+  <div class="stack-lg">
+    <div id="hero" aria-live="polite">
+      <div class="card"><div class="skeleton sk-line"></div></div>
+    </div>
+
+    <div class="grid grid-dash">
+      <div class="stack-lg">
+        <nav class="tiles" aria-label="Quick links">
+          <a class="tile" href="/students">{{ icon('users', 20) }}<span class="tile-text"><span class="tile-title">Students</span><br><span class="tile-sub" id="tile-students">Roster and cards</span></span>{{ icon('chevron-right', 16, 'chev') }}</a>
+          <a class="tile" href="/history">{{ icon('history', 20) }}<span class="tile-text"><span class="tile-title">History</span><br><span class="tile-sub">Past sessions</span></span>{{ icon('chevron-right', 16, 'chev') }}</a>
+          <a class="tile" href="/reports">{{ icon('file-text', 20) }}<span class="tile-text"><span class="tile-title">Reports</span><br><span class="tile-sub">PDF and Excel files</span></span>{{ icon('chevron-right', 16, 'chev') }}</a>
+        </nav>
+
+        <section class="card card-flush" aria-labelledby="recent-h">
+          <div class="card-head">
+            <h2 id="recent-h">Recent sessions</h2>
+            <a class="btn btn-ghost btn-sm" href="/history">View all</a>
+          </div>
+          <ul class="list" id="recent"><li class="list-row"><div class="skeleton sk-line"></div></li></ul>
+        </section>
+      </div>
+
+      <div class="stack-lg">
+        <section class="card" aria-labelledby="dev-h">
+          <div class="card-head"><h2 id="dev-h">Devices</h2></div>
+          <div class="device-list" id="devices"><div class="skeleton sk-line"></div></div>
+        </section>
+        <section class="card" aria-labelledby="ov-h">
+          <div class="card-head"><h2 id="ov-h">Overview</h2></div>
+          <div class="stats stats-2" id="overview"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}
